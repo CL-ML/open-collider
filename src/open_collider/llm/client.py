@@ -57,9 +57,9 @@ class LLMClient:
         kwargs = {
             "model": model,
             "max_tokens": max_tokens,
-            "temperature": temperature,
             "messages": [{"role": "user", "content": prompt}],
         }
+        # Note: current Anthropic API/SDK no longer accepts `temperature`.
 
         max_retries = 5
         retry_wait = 180
@@ -73,7 +73,20 @@ class LLMClient:
                             collected.append(text)
                     return "".join(collected)
                 response = client.messages.create(**kwargs)
-                return response.content[0].text or ""
+                # Responses may start with non-text blocks (e.g. thinking blocks);
+                # only concatenate the text blocks.
+                text_parts = [
+                    block.text
+                    for block in response.content
+                    if getattr(block, "type", None) == "text" and getattr(block, "text", None)
+                ]
+                if not text_parts:
+                    text_parts = [
+                        getattr(block, "text", "")
+                        for block in response.content
+                        if getattr(block, "text", None)
+                    ]
+                return "".join(text_parts)
             except anthropic_lib.RateLimitError as e:
                 raise LLMError(f"Rate limit: {e}")
             except anthropic_lib.APIStatusError as e:
