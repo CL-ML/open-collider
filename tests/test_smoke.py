@@ -161,7 +161,7 @@ Second idea text here."""
 def test_judge_template_exists():
     template = Path(__file__).resolve().parent.parent / "projects" / "_template" / "prompts" / "judge.md"
     assert template.is_file()
-    content = template.read_text()
+    content = template.read_text(encoding="utf-8")
     assert "Structural originality" in content
     assert "Resistance" in content
     assert "Thesis density" in content

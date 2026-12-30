@@ -46,8 +46,8 @@ def list_brainstorms(project_dir: str) -> list[dict]:
             iters = [d for d in entry.iterdir() if d.is_dir() and d.name.startswith("iter_")]
             loved_path = entry / "loved_ideas.json"
             liked_path = entry / "liked_ideas.json"
-            n_loved = len(json.loads(loved_path.read_text())) if loved_path.is_file() else 0
-            n_liked = len(json.loads(liked_path.read_text())) if liked_path.is_file() else 0
+            n_loved = len(json.loads(loved_path.read_text(encoding="utf-8"))) if loved_path.is_file() else 0
+            n_liked = len(json.loads(liked_path.read_text(encoding="utf-8"))) if liked_path.is_file() else 0
             results.append({
                 "brainstorm_id": entry.name,
                 "iterations": len(iters),
@@ -395,8 +395,8 @@ def apply_flags(project_dir: str, iteration: int, flags: dict) -> None:
         scored_path = idir / "scored_ideas.json"
         if not flags_path.is_file() or not scored_path.is_file():
             continue
-        iter_flags = json.loads(flags_path.read_text())
-        scored = json.loads(scored_path.read_text())
+        iter_flags = json.loads(flags_path.read_text(encoding="utf-8"))
+        scored = json.loads(scored_path.read_text(encoding="utf-8"))
         id_to_idea = {i["idea_id"]: i for i in scored}
         for idea_id, flag in iter_flags.items():
             idea = id_to_idea.get(idea_id)
@@ -444,10 +444,10 @@ def generate_iter_report(project_dir: str, iteration: int) -> str:
     flags_path = iter_dir / "flags.json"
     config_path = iter_dir / "config.json"
 
-    curated = json.loads(curated_path.read_text()) if curated_path.is_file() else []
-    insights = json.loads(insights_path.read_text()) if insights_path.is_file() else []
-    flags = json.loads(flags_path.read_text()) if flags_path.is_file() else {}
-    iter_cfg = json.loads(config_path.read_text()) if config_path.is_file() else {}
+    curated = json.loads(curated_path.read_text(encoding="utf-8")) if curated_path.is_file() else []
+    insights = json.loads(insights_path.read_text(encoding="utf-8")) if insights_path.is_file() else []
+    flags = json.loads(flags_path.read_text(encoding="utf-8")) if flags_path.is_file() else {}
+    iter_cfg = json.loads(config_path.read_text(encoding="utf-8")) if config_path.is_file() else {}
 
     lines = [f"# Iteration {iteration} Report", ""]
     strategies = ", ".join(iter_cfg.get("strategies_used", []))
@@ -534,15 +534,15 @@ def generate_brainstorm_report(project_dir: str) -> str:
         if not config_path.is_file():
             continue
 
-        iter_cfg = json.loads(config_path.read_text())
+        iter_cfg = json.loads(config_path.read_text(encoding="utf-8"))
         curated_path = idir / "curated_ideas.json"
         insights_path = idir / "insights_without_collision.json"
         flags_path = idir / "flags.json"
         fb_path = idir / "feedback.txt"
 
-        curated = json.loads(curated_path.read_text()) if curated_path.is_file() else []
-        insights = json.loads(insights_path.read_text()) if insights_path.is_file() else []
-        flags = json.loads(flags_path.read_text()) if flags_path.is_file() else {}
+        curated = json.loads(curated_path.read_text(encoding="utf-8")) if curated_path.is_file() else []
+        insights = json.loads(insights_path.read_text(encoding="utf-8")) if insights_path.is_file() else []
+        flags = json.loads(flags_path.read_text(encoding="utf-8")) if flags_path.is_file() else {}
 
         n_loved = sum(1 for v in flags.values() if v in ("loved", "love"))
         n_liked = sum(1 for v in flags.values() if v in ("liked", "like"))
@@ -726,16 +726,16 @@ def _load_loved_liked(brainstorm_dir: Path) -> tuple[list[dict], list[dict]]:
     loved_path = brainstorm_dir / "loved_ideas.json"
     liked_path = brainstorm_dir / "liked_ideas.json"
     if loved_path.is_file():
-        loved = json.loads(loved_path.read_text())
+        loved = json.loads(loved_path.read_text(encoding="utf-8"))
     if liked_path.is_file():
-        liked = json.loads(liked_path.read_text())
+        liked = json.loads(liked_path.read_text(encoding="utf-8"))
     return loved, liked
 
 
 def _load_judge_config(project_path: Path) -> dict:
     path = project_path / "judge_config.json"
     if path.is_file():
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8"))
     return {}
 
 
