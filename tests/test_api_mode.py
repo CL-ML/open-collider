@@ -154,7 +154,7 @@ def test_full_iteration_mocked(tmp_path):
     assert (iter_dir / "config.json").is_file()
 
     # Verify scored ideas have the right structure
-    scored = json.loads((iter_dir / "scored_ideas.json").read_text())
+    scored = json.loads((iter_dir / "scored_ideas.json").read_text(encoding="utf-8"))
     assert len(scored) > 0
     for idea in scored:
         assert "idea_id" in idea
@@ -187,7 +187,7 @@ def test_apply_flags_mocked(tmp_path):
     # Get idea IDs from scored_ideas.json
     brainstorm_dir = project / "brainstorms" / "brainstorm_001"
     iter_dir = brainstorm_dir / "iter_001"
-    scored = json.loads((iter_dir / "scored_ideas.json").read_text())
+    scored = json.loads((iter_dir / "scored_ideas.json").read_text(encoding="utf-8"))
 
     if scored:
         first_id = scored[0]["idea_id"]
@@ -197,7 +197,7 @@ def test_apply_flags_mocked(tmp_path):
         # Verify flags were saved
         flags_file = iter_dir / "flags.json"
         assert flags_file.is_file()
-        saved_flags = json.loads(flags_file.read_text())
+        saved_flags = json.loads(flags_file.read_text(encoding="utf-8"))
         assert saved_flags[first_id] == "loved"
 
         # Verify loved_ideas.json was created
