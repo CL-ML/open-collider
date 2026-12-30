@@ -182,3 +182,36 @@ def test_no_french():
                 content = (Path(root) / f).read_text(encoding="utf-8")
                 for term in french_terms:
                     assert term not in content, f"French term '{term}' found in {f}"
+
+
+def test_score_parser_accepts_slash5_cells_and_bold_aggregate():
+    """Some models write every cell as `4.5/5` and bold the aggregate as `**4.40/5**`."""
+    from open_collider.scoring.score_parser import parse_scoring_table
+    content = """| # | Orig. | Resist. | Thesis | Ground. | Cogn. | SCORE |
+|---|-------|---------|--------|---------|-------|-------|
+| 1 | 4.5/5 | 4/5 | 5/5 | 4/5 | 4.5/5 | **4.40/5** |
+| 2 | 4/5 | 4/5 | 4.5/5 | 4/5 | 4/5 | **4.10/5** |"""
+    results = parse_scoring_table(content)
+    assert [r.idea_num for r in results] == [1, 2]
+    assert results[0].originality == 4.5
+    assert results[0].cognitive_load == 4.5
+    assert results[0].score_aggregate == 4.4
+    assert results[1].thesis_density == 4.5
+    assert results[1].score_aggregate == 4.1
+
+
+def test_parse_idea_response_saves_file_for_gateway_model_with_slash(tmp_path):
+    """Model IDs like `tokenrouter/deepseek/...` must not become subdirectories."""
+    from open_collider.skill_interface import parse_idea_response
+    response = "## Idea 1\nUse funding-rate residuals as a common-shock marker.\n"
+    combo_info = {
+        "combo_id": "T01_fresh_DS1",
+        "collision_id": "T01_fresh_DS1_abc12345",
+        "model": "tokenrouter/deepseek/deepseek-v4.1-flash-1214-free",
+        "cell_dir": str(tmp_path),
+    }
+    ideas = parse_idea_response(combo_info, response)
+    assert ideas and ideas[0]["idea_num"] == 1
+    saved = tmp_path / "response_tokenrouter_deepseek_deepseek.md"
+    assert saved.is_file()
+    assert saved.read_text(encoding="utf-8") == response

@@ -238,7 +238,9 @@ def parse_idea_response(combo_info: dict, response: str) -> list[dict]:
     if cell_dir:
         cell_path = Path(cell_dir)
         cell_path.mkdir(parents=True, exist_ok=True)
-        model_short = combo_info.get("model", "unknown").split("-")[0]
+        # Model names from gateways may contain "/" (e.g. "tokenrouter/deepseek/...");
+        # keep the saved filename a single path component.
+        model_short = combo_info.get("model", "unknown").split("-")[0].replace("/", "_").replace("\\", "_")
         (cell_path / f"response_{model_short}.md").write_text(response, encoding="utf-8")
 
     gen = IdeaGenerator({}, None)
